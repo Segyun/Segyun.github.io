@@ -29,7 +29,7 @@ const keywords: Keyword[] = [
 
 <div
   id="spotlight-canvas"
-  class="spotlight-container relative w-full overflow-hidden select-none cursor-crosshair rounded-lg border border-border"
+  class="spotlight-container is-intro relative w-full overflow-hidden select-none cursor-crosshair rounded-lg border border-border"
 >
   <!-- The Circular Spotlight Layer (Sharp Hard Circle with No Gradient, Inverted Text) -->
   <div class="spotlight-circle absolute inset-0 pointer-events-none bg-foreground text-background">
@@ -65,10 +65,34 @@ const keywords: Keyword[] = [
     container-type: inline-size;
   }
 
+  .spotlight-container.is-intro {
+    --spotlight-radius: 120%;
+    --spotlight-blur: 60px;
+  }
+
   .spotlight-circle {
-    --spotlight-radius: clamp(44px, 12cqw, 110px);
-    -webkit-clip-path: circle(var(--spotlight-radius) at var(--mouse-x, 50%) var(--mouse-y, 50%));
-    clip-path: circle(var(--spotlight-radius) at var(--mouse-x, 50%) var(--mouse-y, 50%));
+    --default-radius: clamp(44px, 12cqw, 110px);
+    --radius: var(--spotlight-radius, var(--default-radius));
+    --blur: var(--spotlight-blur, 0px);
+    -webkit-mask-image: radial-gradient(
+      circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+      #000 0%,
+      #000 calc(var(--radius) - var(--blur) * 0.5),
+      transparent calc(var(--radius) + var(--blur) * 0.5 + 0.5px)
+    );
+    mask-image: radial-gradient(
+      circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+      #000 0%,
+      #000 calc(var(--radius) - var(--blur) * 0.5),
+      transparent calc(var(--radius) + var(--blur) * 0.5 + 0.5px)
+    );
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .spotlight-container.is-intro {
+      --spotlight-radius: var(--default-radius);
+      --spotlight-blur: 0px;
+    }
   }
 
   .spotlight-logo {
@@ -87,6 +111,10 @@ const keywords: Keyword[] = [
     const container = document.getElementById("spotlight-canvas");
     if (!container) return;
 
+    if ((container as any)._spotlightCleanup) {
+      (container as any)._spotlightCleanup();
+    }
+
     let currentX = 0.5;
     let currentY = 0.5;
     let targetX = 0.5;
@@ -95,12 +123,28 @@ const keywords: Keyword[] = [
     let isVisible = true;
     let rafId: number | null = null;
 
+    const HOLD_MS = 300;
+    const DURATION_MS = 1200;
+    let introStartTime: number | null = null;
+    let introComplete = false;
+
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReducedMotion) {
+      introComplete = true;
+      container.classList.remove("is-intro");
+      container.style.removeProperty("--spotlight-radius");
+      container.style.removeProperty("--spotlight-blur");
+    }
+
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
           isVisible = entry.isIntersecting;
+          if (isVisible && !introStartTime && !introComplete) {
+            introStartTime = performance.now();
+          }
           if (isVisible && !rafId) {
-            loop();
+            loop(performance.now());
           }
         });
       },
@@ -108,10 +152,48 @@ const keywords: Keyword[] = [
     );
     observer.observe(container);
 
-    function loop() {
+    function loop(timestamp?: number) {
       if (!isVisible) {
         rafId = null;
         return;
+      }
+
+      const now = typeof timestamp === "number" ? timestamp : performance.now();
+
+      // Intro shrink animation with light diffusion (blur falloff) settling into sharp focus
+      if (!introComplete && isVisible) {
+        if (introStartTime === null) {
+          introStartTime = now;
+        }
+
+        const elapsed = now - introStartTime;
+        const rect = container?.getBoundingClientRect();
+
+        if (rect && rect.width > 0 && rect.height > 0) {
+          const maxRadius = Math.hypot(rect.width, rect.height);
+          const targetRadius = Math.max(44, Math.min(rect.width * 0.12, 110));
+          const maxBlur = Math.min(60, rect.width * 0.1);
+
+          if (elapsed < HOLD_MS) {
+            container?.style.setProperty("--spotlight-radius", `${maxRadius.toFixed(1)}px`);
+            container?.style.setProperty("--spotlight-blur", `${maxBlur.toFixed(1)}px`);
+          } else {
+            const t = Math.min(1, (elapsed - HOLD_MS) / DURATION_MS);
+            // easeOutQuart deceleration curve
+            const ease = 1 - Math.pow(1 - t, 4);
+            const currentRadius = maxRadius - (maxRadius - targetRadius) * ease;
+            const currentBlur = maxBlur * (1 - ease);
+            container?.style.setProperty("--spotlight-radius", `${currentRadius.toFixed(1)}px`);
+            container?.style.setProperty("--spotlight-blur", `${currentBlur.toFixed(1)}px`);
+
+            if (t >= 1) {
+              introComplete = true;
+              container?.classList.remove("is-intro");
+              container?.style.removeProperty("--spotlight-radius");
+              container?.style.removeProperty("--spotlight-blur");
+            }
+          }
+        }
       }
 
       // Smooth lerp: fast follow when hovered, gentle easing when returning to center
@@ -140,8 +222,16 @@ const keywords: Keyword[] = [
       targetY = Math.max(0, Math.min(1, y));
       isHovered = true;
 
+      // Accelerate out of hold if user interacts during initial hold delay
+      if (!introComplete && introStartTime !== null) {
+        const now = performance.now();
+        if (now - introStartTime < HOLD_MS) {
+          introStartTime = now - HOLD_MS;
+        }
+      }
+
       if (!rafId && isVisible) {
-        loop();
+        loop(performance.now());
       }
     }
 
@@ -157,8 +247,20 @@ const keywords: Keyword[] = [
     container.addEventListener("pointerleave", onPointerLeave);
     container.addEventListener("pointercancel", onPointerLeave);
 
+    (container as any)._spotlightCleanup = () => {
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      observer.disconnect();
+      container.removeEventListener("pointermove", onPointerMove);
+      container.removeEventListener("pointerdown", onPointerMove);
+      container.removeEventListener("pointerleave", onPointerLeave);
+      container.removeEventListener("pointercancel", onPointerLeave);
+    };
+
     // Initial frame loop start
-    loop();
+    loop(performance.now());
   }
 
   setupSpotlight();
