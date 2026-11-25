@@ -27,6 +27,12 @@ export const ui = {
     'projects.empty': '등록된 프로젝트가 없습니다.',
     'about.title': '소개 | Segyun',
     'about.description': 'Segyun 소개',
+    'mermaid.expand': '다이어그램 크게 보기',
+    'mermaid.zoom_in': '확대',
+    'mermaid.zoom_out': '축소',
+    'mermaid.zoom_reset': '원래 크기로',
+    'mermaid.close': '닫기',
+    'mermaid.hint': '드래그로 이동 · 휠/핀치로 확대·축소',
   },
   en: {
     'site.title': 'Segyun',
@@ -48,6 +54,12 @@ export const ui = {
     'projects.empty': 'No projects published yet in English.',
     'about.title': 'About | Segyun',
     'about.description': 'About Segyun',
+    'mermaid.expand': 'Expand diagram',
+    'mermaid.zoom_in': 'Zoom in',
+    'mermaid.zoom_out': 'Zoom out',
+    'mermaid.zoom_reset': 'Reset zoom',
+    'mermaid.close': 'Close',
+    'mermaid.hint': 'Drag to pan · Scroll or pinch to zoom',
   },
 } as const;
 

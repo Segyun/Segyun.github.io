@@ -261,6 +261,7 @@
 
   /* Code Action Buttons (Copy & Toggle) */
   .copy-code-btn,
+  .mermaid-expand-btn,
   .mermaid-copy-btn,
   .mermaid-view-toggle-btn {
     display: inline-flex;
@@ -302,6 +303,7 @@
   }
 
   .copy-code-btn:hover,
+  .mermaid-expand-btn:hover,
   .mermaid-copy-btn:hover,
   .mermaid-view-toggle-btn:hover {
     background-color: var(--color-accent);
@@ -361,6 +363,188 @@
     overflow: visible;
   }
   .mermaid foreignObject div {
+    line-height: 1.35 !important;
+  }
+
+  .mermaid-preview-panel[data-zoomable="true"] {
+    cursor: zoom-in;
+    transition: background-color 0.15s ease;
+  }
+  .mermaid-preview-panel[data-zoomable="true"]:hover {
+    background-color: color-mix(in oklch, var(--color-muted) 25%, transparent);
+  }
+  .mermaid-preview-panel[data-zoomable="true"]:focus-visible {
+    outline: 2px solid var(--color-ring);
+    outline-offset: -2px;
+  }
+
+  /* Mermaid Lightbox */
+  body.mermaid-lightbox-open {
+    overflow: hidden;
+  }
+
+  dialog.mermaid-lightbox {
+    display: none;
+  }
+
+  dialog.mermaid-lightbox[open] {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100vw;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0.75rem;
+    border: none;
+    background: transparent;
+    overflow: hidden;
+  }
+
+  @media (min-width: 768px) {
+    dialog.mermaid-lightbox[open] {
+      padding: 1.5rem;
+    }
+  }
+
+  dialog.mermaid-lightbox::backdrop {
+    background: oklch(0 0 0 / 0.65);
+    backdrop-filter: blur(4px);
+  }
+
+  .mermaid-lightbox-surface {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    max-width: 90rem;
+    max-height: 100%;
+    border-radius: var(--radius-xl);
+    border: 1px solid var(--color-border);
+    background-color: var(--code-bg);
+    color: var(--color-foreground);
+    box-shadow: 0 25px 50px -12px oklch(0 0 0 / 0.35);
+    overflow: hidden;
+  }
+
+  .mermaid-lightbox-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    padding: 0.625rem 0.75rem;
+    border-bottom: 1px solid var(--color-border);
+    background-color: var(--color-card);
+    flex-shrink: 0;
+  }
+
+  .mermaid-lightbox-hint {
+    margin-right: auto;
+    font-size: 0.75rem;
+    color: var(--color-muted-foreground);
+    display: none;
+  }
+
+  @media (min-width: 640px) {
+    .mermaid-lightbox-hint {
+      display: block;
+    }
+  }
+
+  .mermaid-lightbox-zoom-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  .mermaid-lightbox-btn,
+  .mermaid-lightbox-zoom-label {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 2.25rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--color-border);
+    background-color: var(--color-card);
+    color: var(--color-muted-foreground);
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+
+  .mermaid-lightbox-btn {
+    width: 2.25rem;
+  }
+
+  @media (min-width: 768px) {
+    .mermaid-lightbox-btn {
+      width: 2rem;
+      height: 2rem;
+    }
+
+    .mermaid-lightbox-zoom-label {
+      height: 2rem;
+    }
+  }
+
+  .mermaid-lightbox-zoom-label {
+    min-width: 3.5rem;
+    padding: 0 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .mermaid-lightbox-btn:hover,
+  .mermaid-lightbox-zoom-label:hover {
+    background-color: var(--color-accent);
+    color: var(--color-foreground);
+  }
+
+  .mermaid-lightbox-btn:focus-visible,
+  .mermaid-lightbox-zoom-label:focus-visible {
+    outline: 2px solid var(--color-ring);
+    outline-offset: 2px;
+  }
+
+  .mermaid-lightbox-stage {
+    position: relative;
+    flex: 1;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    touch-action: none;
+    user-select: none;
+    cursor: grab;
+  }
+
+  .mermaid-lightbox-stage.is-dragging {
+    cursor: grabbing;
+  }
+
+  .mermaid-lightbox-canvas {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transform-origin: center center;
+    line-height: normal;
+  }
+
+  .mermaid-lightbox-canvas svg {
+    display: block;
+    max-width: none;
+    flex-shrink: 0;
+  }
+
+  .mermaid-lightbox-canvas foreignObject {
+    overflow: visible;
+  }
+
+  .mermaid-lightbox-canvas foreignObject div {
     line-height: 1.35 !important;
   }
 

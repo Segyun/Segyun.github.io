@@ -62,6 +62,9 @@ export function remarkObsidian() {
             {
               type: 'html',
               value: `<div class="mermaid-header relative flex items-center justify-end gap-1.5 border-b border-border bg-muted/20 px-3 py-2 text-xs md:absolute md:top-2 md:right-2 md:z-10 md:border-b-0 md:bg-transparent md:p-0 md:opacity-0 md:pointer-events-none md:transition-opacity md:duration-150 group-hover:md:opacity-100 group-hover:md:pointer-events-auto focus-within:md:opacity-100 focus-within:md:pointer-events-auto">
+  <button type="button" class="mermaid-expand-btn" aria-label="다이어그램 크게 보기" title="다이어그램 크게 보기">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" x2="14" y1="3" y2="10"/><line x1="3" x2="10" y1="21" y2="14"/></svg>
+  </button>
   <button type="button" class="mermaid-view-toggle-btn" aria-label="코드 보기" title="코드 보기">
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
   </button>
