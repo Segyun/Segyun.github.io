@@ -3,7 +3,7 @@
 > Guidance and instructions for AI coding agents working on `Segyun.github.io`.
 
 ## Overview
-`Segyun.github.io` is a personal portfolio and technical blog built with **Astro v5**, **Tailwind CSS v4**, **shadcn/ui (React)**, and **`@shadcn/lint`**. Runtime and development tools are managed using **mise** and **pnpm**.
+`Segyun.github.io` is a personal portfolio and technical blog built with **Astro v7**, **Tailwind CSS v4**, **shadcn/ui (React)**, and **`@shadcn/lint`**. Runtime and development tools are managed using **mise** and **pnpm**.
 
 ---
 

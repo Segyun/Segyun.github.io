@@ -101,6 +101,11 @@ import "katex/dist/katex.min.css";
     const isDark =
       document.documentElement.classList.contains('dark') ||
       window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const monoFont =
+      getComputedStyle(document.documentElement)
+        .getPropertyValue('--font-jetbrains-mono')
+        .trim() || 'ui-monospace, monospace';
+    const mermaidFontFamily = `${monoFont}, -apple-system, BlinkMacSystemFont, "Pretendard Variable", Pretendard, system-ui, sans-serif`;
 
     mermaid.initialize({
       startOnLoad: false,
@@ -108,8 +113,7 @@ import "katex/dist/katex.min.css";
       themeVariables: {
         background: 'transparent',
         darkMode: isDark,
-        fontFamily:
-          '"JetBrains Mono", -apple-system, BlinkMacSystemFont, "Pretendard Variable", Pretendard, system-ui, monospace, sans-serif',
+        fontFamily: mermaidFontFamily,
       },
       flowchart: {
         useMaxWidth: true,
@@ -119,8 +123,7 @@ import "katex/dist/katex.min.css";
         padding: 12,
       },
       securityLevel: 'loose',
-      fontFamily:
-        '"JetBrains Mono", -apple-system, BlinkMacSystemFont, "Pretendard Variable", Pretendard, system-ui, monospace, sans-serif',
+      fontFamily: mermaidFontFamily,
     });
 
     for (let i = 0; i < diagrams.length; i++) {
