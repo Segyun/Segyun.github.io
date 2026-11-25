@@ -1,7 +1,7 @@
 ---
 title: "Git 협업 - Projects, Wiki, Discussions로 구축하는 올인원 협업 환경"
 description: "GitHub 기본 기능인 Projects, Wiki, Discussions를 조합해 코드 중심의 올인원 협업 환경을 구성하는 방법을 알아봅니다."
-pubDate: 2026-11-25
+pubDate: 2026-11-24
 draft: false
 thumbnail: "./thumbnail.png"
 ---
