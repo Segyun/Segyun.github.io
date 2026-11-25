@@ -242,6 +242,17 @@
       margin: 1.5rem auto;
       display: block;
     }
+
+    /* KaTeX Math */
+    .katex,
+    .katex * {
+      border-color: currentColor;
+    }
+    .katex-display {
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 0.25rem 0;
+    }
   }
 
   /* Code Action Buttons (Copy & Toggle) */

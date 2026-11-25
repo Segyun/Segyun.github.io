@@ -33,7 +33,7 @@ thumbnail: "./thumbnail.png"
 
 ### ② 최고 등급 필드가 요청 단가를 결정하는 SKU 과금 구조
 
-[Places API (New)](https://developers.google.com/maps/documentation/places/web-service/usage-and-billing)는 요청 헤더(`X-Goog-FieldMask`)에 담은 필드 가운데 **가장 높은 등급(Essentials → Pro → Enterprise → Enterprise + Atmosphere)** 하나를 기준으로 전체 요금을 매깁니다. 첫 유료 구간 기준 1,000건당 단가가 Essentials는 $5, Pro는 $17, Enterprise는 $20, Enterprise + Atmosphere는 $25까지 올라갑니다([가격표 참고](https://www.anygen.io/showcase/google-places-api-cost/index.html)).
+[Places API (New)](https://developers.google.com/maps/documentation/places/web-service/usage-and-billing)는 요청 헤더(`X-Goog-FieldMask`)에 담은 필드 가운데 **가장 높은 등급(Essentials → Pro → Enterprise → Enterprise + Atmosphere)** 하나를 기준으로 전체 요금을 매깁니다. 첫 유료 구간 기준 1,000건당 단가가 Essentials는 \$5, Pro는 \$17, Enterprise는 \$20, Enterprise + Atmosphere는 \$25까지 올라갑니다([가격표 참고](https://www.anygen.io/showcase/google-places-api-cost/index.html)).
 
 편하자고 공통 DTO를 만들어서 `rating`(Enterprise)이나 `reviews`(Atmosphere)까지 한꺼번에 받아오면, 지도에 핀만 찍으면 되는 목록 화면에서도 매번 최고 등급 요금이 청구됩니다. 검색 자동완성([Autocomplete](https://developers.google.com/maps/documentation/places/web-service/place-autocomplete)) 역시 글자를 입력할 때마다 건당 과금되는 구조라 그대로 쓰기 부담스러웠습니다.
 
@@ -105,7 +105,7 @@ sequenceDiagram
 
 ### ④ 무과금(`$0`) ID Refresh 스펙을 활용한 수명주기 관리
 
-Place Details 요청 시 `X-Goog-FieldMask`를 `id` 하나로만 지정하면 **ID Refresh SKU가 적용되어 무료($0)로 호출**할 수 있다는 [공식 스펙](https://developers.google.com/maps/documentation/places/web-service/place-id#refresh-id)을 찾았습니다.
+Place Details 요청 시 `X-Goog-FieldMask`를 `id` 하나로만 지정하면 **ID Refresh SKU가 적용되어 무료(\$0)로 호출**할 수 있다는 [공식 스펙](https://developers.google.com/maps/documentation/places/web-service/place-id#refresh-id)을 찾았습니다.
 
 ```http
 GET https://places.googleapis.com/v1/places/ChIJN1t_tDeuEmsRUsoyG83frY4

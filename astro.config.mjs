@@ -2,6 +2,8 @@ import { defineConfig } from 'astro/config';
 import react from '@astrojs/react';
 import tailwindcss from '@tailwindcss/vite';
 import sitemap from '@astrojs/sitemap';
+import remarkMath from 'remark-math';
+import rehypeKatex from 'rehype-katex';
 import { remarkObsidian } from './src/plugins/remark-obsidian';
 
 export default defineConfig({
@@ -19,7 +21,8 @@ export default defineConfig({
     plugins: [tailwindcss()],
   },
   markdown: {
-    remarkPlugins: [remarkObsidian],
+    remarkPlugins: [remarkMath, remarkObsidian],
+    rehypePlugins: [[rehypeKatex, { strict: false }]],
     shikiConfig: {
       themes: {
         light: 'github-light',

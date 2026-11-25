@@ -33,7 +33,7 @@ If not even place names can be stored in the database, I needed a new way to han
 
 ### ② SKU Billing Structure Determined by the Highest-Tier Field
 
-[Places API (New)](https://developers.google.com/maps/documentation/places/web-service/usage-and-billing) prices each request based on the **highest SKU tier (Essentials → Pro → Enterprise → Enterprise + Atmosphere)** among the fields specified in the `X-Goog-FieldMask` header. At the first paid tier, pricing per 1,000 requests rises from $5 for Essentials, to $17 for Pro, $20 for Enterprise, and $25 for Enterprise + Atmosphere ([pricing reference](https://www.anygen.io/showcase/google-places-api-cost/index.html)).
+[Places API (New)](https://developers.google.com/maps/documentation/places/web-service/usage-and-billing) prices each request based on the **highest SKU tier (Essentials → Pro → Enterprise → Enterprise + Atmosphere)** among the fields specified in the `X-Goog-FieldMask` header. At the first paid tier, pricing per 1,000 requests rises from \$5 for Essentials, to \$17 for Pro, \$20 for Enterprise, and \$25 for Enterprise + Atmosphere ([pricing reference](https://www.anygen.io/showcase/google-places-api-cost/index.html)).
 
 If you create a shared DTO for convenience and fetch `rating` (Enterprise) or `reviews` (Atmosphere) everywhere, even a simple list or map view that only needs to place pins will be billed at the highest tier. Search [Autocomplete](https://developers.google.com/maps/documentation/places/web-service/place-autocomplete) also charges per keystroke by default, making naive integration expensive.
 
@@ -105,7 +105,7 @@ sequenceDiagram
 
 ### ④ Lifecycle Management Using the Free (`$0`) ID Refresh Spec
 
-According to the [official spec](https://developers.google.com/maps/documentation/places/web-service/place-id#refresh-id), calling Place Details with `X-Goog-FieldMask` set solely to `id` falls under the **ID Refresh SKU and costs $0**.
+According to the [official spec](https://developers.google.com/maps/documentation/places/web-service/place-id#refresh-id), calling Place Details with `X-Goog-FieldMask` set solely to `id` falls under the **ID Refresh SKU and costs \$0**.
 
 ```http
 GET https://places.googleapis.com/v1/places/ChIJN1t_tDeuEmsRUsoyG83frY4
