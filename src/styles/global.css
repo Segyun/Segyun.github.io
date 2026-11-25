@@ -154,6 +154,10 @@
     }
 
     /* Headings with code block / inline code: font size inheritance */
+    :is(h1, h2, h3, h4, h5, h6) {
+      scroll-margin-top: 5.5rem;
+    }
+
     :is(h1, h2, h3, h4, h5, h6) code {
       font-size: inherit;
       line-height: inherit;
@@ -492,5 +496,58 @@
 
   .callout > :last-child {
     margin-bottom: 0;
+  }
+
+  /* Table of Contents */
+  .toc-scroll-container {
+    max-height: min(65vh, 28rem);
+    scrollbar-width: thin;
+  }
+
+  details.toc-mobile > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .notion-toc-bars {
+    transition: opacity 150ms ease;
+  }
+
+  .notion-toc-popover {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(-50%) translateX(0.375rem) scale(0.98);
+    transition:
+      opacity 180ms cubic-bezier(0.16, 1, 0.3, 1),
+      transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .notion-toc-wrapper:hover .notion-toc-bars,
+  .notion-toc-wrapper:focus-within .notion-toc-bars,
+  .notion-toc-wrapper[data-open="true"] .notion-toc-bars {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .notion-toc-wrapper:hover .notion-toc-popover,
+  .notion-toc-wrapper:focus-within .notion-toc-popover,
+  .notion-toc-wrapper[data-open="true"] .notion-toc-popover {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(-50%) translateX(0) scale(1);
+  }
+
+  [data-toc-bar][data-active="true"] {
+    background-color: var(--color-foreground);
+  }
+
+  [data-toc-variant="desktop"] [data-toc-link][data-active="true"] {
+    color: var(--color-foreground);
+    font-weight: 500;
+    background-color: color-mix(in oklch, var(--color-accent) 65%, transparent);
+  }
+
+  [data-toc-variant="mobile"] [data-toc-link][data-active="true"] {
+    color: var(--color-foreground);
+    font-weight: 500;
   }
 }

@@ -1,0 +1,367 @@
+---
+import type { MarkdownHeading } from "astro";
+import { List, ChevronDown } from "lucide-react";
+import { useTranslations, type Lang } from "@/i18n/ui";
+
+interface Props {
+  headings: MarkdownHeading[];
+  lang: Lang;
+  variant: "desktop" | "mobile";
+}
+
+const { headings, lang, variant } = Astro.props;
+const t = useTranslations(lang);
+
+const minDepth = Math.min(...headings.map((h) => h.depth));
+const barWidths = ["w-4", "w-3", "w-2"] as const;
+const desktopIndents = ["pl-2.5", "pl-5", "pl-8"] as const;
+const mobileIndents = ["pl-0", "pl-4", "pl-8"] as const;
+
+function getLevel(depth: number): number {
+  return Math.min(Math.max(depth - minDepth, 0), 2);
+}
+
+function getBarWidthClass(depth: number): string {
+  return barWidths[getLevel(depth)];
+}
+
+function getIndentClass(depth: number, target: "desktop" | "mobile"): string {
+  const level = getLevel(depth);
+  return target === "desktop" ? desktopIndents[level] : mobileIndents[level];
+}
+---
+
+{
+  variant === "desktop" ? (
+    <aside
+      class="notion-toc-wrapper fixed right-5 top-1/2 -translate-y-1/2 z-40 hidden lg:block"
+      data-toc-desktop-wrapper
+    >
+      <!-- Collapsed Notion indicator bars -->
+      <button
+        type="button"
+        data-toc-trigger
+        aria-label={t("blog.toc")}
+        class="notion-toc-bars flex flex-col items-end gap-2.5 py-2 pl-4 pr-1 cursor-pointer focus:outline-none"
+      >
+        {headings.map((heading) => (
+          <span
+            data-toc-bar
+            data-toc-slug={heading.slug}
+            aria-hidden="true"
+            class:list={[
+              "block h-0.5 rounded-full bg-muted-foreground/35 transition-colors duration-200",
+              getBarWidthClass(heading.depth),
+            ]}
+          />
+        ))}
+      </button>
+
+      <!-- Expanded Notion floating popover card -->
+      <div class="notion-toc-popover absolute right-0 top-1/2 w-64 rounded-xl border border-border bg-popover text-popover-foreground shadow-lg">
+        <nav aria-label={t("blog.toc")} data-toc-variant="desktop" class="p-2">
+          <p class="px-2.5 pt-1 pb-1.5 text-xs font-medium text-muted-foreground">
+            {t("blog.toc")}
+          </p>
+          <div class="toc-scroll-container overflow-y-auto">
+            <ul class="space-y-0.5">
+              {headings.map((heading) => (
+                <li>
+                  <a
+                    href={`#${heading.slug}`}
+                    data-toc-link
+                    data-toc-slug={heading.slug}
+                    class:list={[
+                      "block rounded-md py-1.5 pr-2.5 text-xs leading-snug text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground break-words",
+                      getIndentClass(heading.depth, "desktop"),
+                    ]}
+                  >
+                    {heading.text}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </nav>
+      </div>
+    </aside>
+  ) : (
+    <details
+      class="toc-mobile group rounded-lg border border-border bg-card/50 lg:hidden"
+      data-toc-mobile
+    >
+      <summary class="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-sm font-medium text-foreground select-none">
+        <span class="flex items-center gap-2">
+          <List className="h-4 w-4 text-muted-foreground" />
+          <span>{t("blog.toc")}</span>
+        </span>
+        <ChevronDown className="h-4 w-4 text-muted-foreground transition-transform duration-150 group-open:rotate-180" />
+      </summary>
+      <nav
+        aria-label={t("blog.toc")}
+        data-toc-variant="mobile"
+        class="border-t border-border px-4 py-3"
+      >
+        <ul class="space-y-1.5">
+          {headings.map((heading) => (
+            <li>
+              <a
+                href={`#${heading.slug}`}
+                data-toc-link
+                data-toc-slug={heading.slug}
+                class:list={[
+                  "block py-1 text-sm leading-snug text-muted-foreground transition-colors hover:text-foreground break-words",
+                  getIndentClass(heading.depth, "mobile"),
+                ]}
+              >
+                {heading.text}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </details>
+  )
+}
+
+<script>
+  let tocAbortController: AbortController | null = null;
+
+  function initTableOfContents() {
+    if (tocAbortController) {
+      tocAbortController.abort();
+    }
+    tocAbortController = new AbortController();
+    const { signal } = tocAbortController;
+
+    const allLinks = Array.from(
+      document.querySelectorAll<HTMLAnchorElement>("[data-toc-link]")
+    );
+    const allBars = Array.from(
+      document.querySelectorAll<HTMLElement>("[data-toc-bar]")
+    );
+    if (allLinks.length === 0) return;
+
+    const firstNav = document.querySelector<HTMLElement>("[data-toc-variant]");
+    if (!firstNav) return;
+
+    const seen = new Set<string>();
+    const headingElements: HTMLElement[] = [];
+    for (const link of firstNav.querySelectorAll<HTMLAnchorElement>("[data-toc-link]")) {
+      const slug = link.dataset.tocSlug;
+      if (!slug || seen.has(slug)) continue;
+      seen.add(slug);
+      const target = document.getElementById(slug);
+      if (target) {
+        headingElements.push(target);
+      }
+    }
+
+    if (headingElements.length === 0) return;
+
+    const TOP_OFFSET = 104;
+    let currentActiveSlug: string | null = null;
+    let rafId: number | null = null;
+
+    function getActiveSlug(): string {
+      if (
+        window.innerHeight + window.scrollY >=
+        document.documentElement.scrollHeight - 8
+      ) {
+        return headingElements[headingElements.length - 1].id;
+      }
+
+      let active = headingElements[0].id;
+      for (const el of headingElements) {
+        if (el.getBoundingClientRect().top <= TOP_OFFSET) {
+          active = el.id;
+        } else {
+          break;
+        }
+      }
+      return active;
+    }
+
+    function scrollActiveLinkIntoContainer(behavior: ScrollBehavior) {
+      const desktopNav = document.querySelector<HTMLElement>(
+        '[data-toc-variant="desktop"]'
+      );
+      const scrollContainer = desktopNav?.closest<HTMLElement>(
+        ".toc-scroll-container"
+      );
+      if (!desktopNav || !scrollContainer) return;
+
+      const activeDesktopLink = desktopNav.querySelector<HTMLAnchorElement>(
+        '[data-toc-link][data-active="true"]'
+      );
+      if (!activeDesktopLink) return;
+
+      const containerRect = scrollContainer.getBoundingClientRect();
+      const linkRect = activeDesktopLink.getBoundingClientRect();
+      const padding = 16;
+
+      if (linkRect.top < containerRect.top + padding) {
+        const delta = linkRect.top - (containerRect.top + padding);
+        scrollContainer.scrollTo({
+          top: scrollContainer.scrollTop + delta,
+          behavior,
+        });
+      } else if (linkRect.bottom > containerRect.bottom - padding) {
+        const delta = linkRect.bottom - (containerRect.bottom - padding);
+        scrollContainer.scrollTo({
+          top: scrollContainer.scrollTop + delta,
+          behavior,
+        });
+      }
+    }
+
+    function setActive(slug: string) {
+      if (slug === currentActiveSlug) return;
+      currentActiveSlug = slug;
+
+      for (const link of allLinks) {
+        const isActive = link.dataset.tocSlug === slug;
+        if (isActive) {
+          link.setAttribute("data-active", "true");
+          link.setAttribute("aria-current", "location");
+        } else {
+          link.removeAttribute("data-active");
+          link.removeAttribute("aria-current");
+        }
+      }
+
+      for (const bar of allBars) {
+        if (bar.dataset.tocSlug === slug) {
+          bar.setAttribute("data-active", "true");
+        } else {
+          bar.removeAttribute("data-active");
+        }
+      }
+
+      scrollActiveLinkIntoContainer("smooth");
+    }
+
+    function updateOnFrame() {
+      rafId = null;
+      setActive(getActiveSlug());
+    }
+
+    function scheduleUpdate() {
+      if (rafId !== null) return;
+      rafId = window.requestAnimationFrame(updateOnFrame);
+    }
+
+    window.addEventListener("scroll", scheduleUpdate, { passive: true, signal });
+    window.addEventListener("resize", scheduleUpdate, { passive: true, signal });
+    window.addEventListener(
+      "hashchange",
+      () => {
+        const rawHash = window.location.hash.slice(1);
+        const decoded = rawHash ? decodeURIComponent(rawHash) : "";
+        if (decoded && seen.has(decoded)) {
+          setActive(decoded);
+        } else {
+          scheduleUpdate();
+        }
+      },
+      { signal }
+    );
+
+    const desktopWrapper = document.querySelector<HTMLElement>(
+      "[data-toc-desktop-wrapper]"
+    );
+    if (desktopWrapper) {
+      const trigger = desktopWrapper.querySelector<HTMLButtonElement>(
+        "[data-toc-trigger]"
+      );
+      const desktopNav = desktopWrapper.querySelector<HTMLElement>(
+        '[data-toc-variant="desktop"]'
+      );
+
+      const closeDesktopPopover = (blurFocused = false) => {
+        desktopWrapper.removeAttribute("data-open");
+        if (
+          blurFocused &&
+          document.activeElement instanceof HTMLElement &&
+          desktopWrapper.contains(document.activeElement)
+        ) {
+          document.activeElement.blur();
+        }
+      };
+
+      trigger?.addEventListener(
+        "click",
+        (e) => {
+          e.stopPropagation();
+          const isOpen = desktopWrapper.getAttribute("data-open") === "true";
+          if (isOpen) {
+            closeDesktopPopover(true);
+          } else {
+            desktopWrapper.setAttribute("data-open", "true");
+            scrollActiveLinkIntoContainer("auto");
+          }
+        },
+        { signal }
+      );
+
+      desktopWrapper.addEventListener(
+        "mouseenter",
+        () => scrollActiveLinkIntoContainer("auto"),
+        { signal }
+      );
+      desktopWrapper.addEventListener(
+        "focusin",
+        () => scrollActiveLinkIntoContainer("auto"),
+        { signal }
+      );
+
+      desktopNav?.addEventListener(
+        "click",
+        (e) => {
+          if ((e.target as HTMLElement).closest("[data-toc-link]")) {
+            closeDesktopPopover(true);
+          }
+        },
+        { signal }
+      );
+
+      document.addEventListener(
+        "click",
+        (e) => {
+          if (!desktopWrapper.contains(e.target as Node)) {
+            closeDesktopPopover(false);
+          }
+        },
+        { signal }
+      );
+
+      document.addEventListener(
+        "keydown",
+        (e) => {
+          if (e.key === "Escape") {
+            closeDesktopPopover(true);
+          }
+        },
+        { signal }
+      );
+    }
+
+    const mobileDetails = document.querySelector<HTMLDetailsElement>("[data-toc-mobile]");
+    if (mobileDetails) {
+      for (const link of mobileDetails.querySelectorAll<HTMLAnchorElement>("[data-toc-link]")) {
+        link.addEventListener(
+          "click",
+          () => {
+            mobileDetails.open = false;
+          },
+          { signal }
+        );
+      }
+    }
+
+    setActive(getActiveSlug());
+  }
+
+  initTableOfContents();
+  document.addEventListener("astro:after-swap", initTableOfContents);
+</script>
