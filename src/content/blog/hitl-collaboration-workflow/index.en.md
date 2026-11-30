@@ -23,14 +23,14 @@ This guide does not cover installing individual AI coding tools or prompt engine
 
 [Human-in-the-Loop (HITL)](https://www.ibm.com/think/topics/human-in-the-loop) is a design approach where humans stay actively involved in steering decisions and validating outputs within an automated AI system. In agentic coding, the loop typically runs as follows:
 
-```text
-[Human] Define requirements · Set direction
-   │
-   ▼
-[Agent] Explore codebase ➔ Implement ➔ Run tests
-   │
-   ▼
-[Human] Review changes · Give feedback · Final merge
+```mermaid
+flowchart TD
+    H1["Human\nDefine requirements · Set direction"]
+    A["Agent\nExplore codebase ➔ Implement ➔ Run tests"]
+    H2["Human\nReview changes · Give feedback · Final merge"]
+
+    H1 --> A --> H2
+    H2 -.->|"Apply feedback"| A
 ```
 
 When working solo, this loop is simple. You already hold the product intent and latest policy changes in your head, so you can drop them straight into a prompt. Once you move to **team collaboration**, everything changes. Multiple humans and their independently running agents touch the same repository concurrently—unless decisions and current state live in one shared place, the loop fractures at every seam.
